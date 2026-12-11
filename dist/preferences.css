@@ -40,3 +40,4 @@ html[lang="en"] #screen { text-align: left; }
 [data-theme="light"] :is(.wireRow.current,.rearLink.on) { color: var(--ink); background: #dfebf4; }
 [data-theme="light"] [data-wire-type="net"] { --wire: #14698a; }
 [data-theme="light"] [data-wire-type="power"] { --wire: #984810; }
+[data-theme="light"] .wireCard { background: #e9f1f7; border-color: var(--rim); }
