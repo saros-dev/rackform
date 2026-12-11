@@ -1,3 +1,7 @@
 **
+!backend/
+!backend/**
 !dist/
 !dist/**
+**/__pycache__/
+**/*.pyc

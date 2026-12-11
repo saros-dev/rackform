@@ -1,6 +1,6 @@
 "use strict";
 const src650="https://lenovopress.lenovo.com/lp1392-thinksystem-sr650-v2-server",src630="https://lenovopress.lenovo.com/lp1391-thinksystem-sr630-v2-server",src665="https://lenovopress.lenovo.com/lp1608-thinksystem-sr665-v3-server";
-const catalog={
+const catalog=engine.catalog || {
  rack:{kind:"rack",name:"Rack Cabinet 42U",spec:"19″ · 42U",units:42},
  s650:{kind:"server",name:"ThinkSystem SR650 V2",spec:"Lenovo · 2U · Intel",u:2,socket:"LGA4189",ddr:4,gpu:["a40","a100","a2","l4","t4","a30","l40","h100"],slots:[2,5],gen:4,source:src650},
  a40:{kind:"gpu",name:"NVIDIA A40",spec:"48 GB GDDR6 · PCIe 4.0",vram:48,w:300,fp:37.4,bw:696,lanes:16,width:2,source:"https://www.nvidia.com/en-us/data-center/a40/"},
@@ -25,12 +25,12 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||("lab"+Math.random().toString(3
 const emptyLab=(name="اتاق سرور جدید")=>({version:1,name,racks:[],links:[]});
 function newRack(n,units=42){return {id:uid(),name:"RACK-"+String(n).padStart(2,"0"),units,budget:8000,x:0,y:0,devices:[]}}
 function device(key,u){const m=catalog[key],d={id:uid(),key,u};if(m.kind==="server")Object.assign(d,{cpu:m.defaultCpu || (key==="s665"?"epyc":"gold"),ram:m.ddr===5?"d5":"d4",dimms:key==="s665"?24:8,gpus:[],kit:true,drive:"nvme",drives:2,backplane:"nvme",psu:m.u===1?1100:1800});return d}
-function partsW(d){return catalog[d.key].kind==="server"?catalog[d.cpu].w*2+d.dimms*6+100+(d.drives||0)*(catalog[d.drive]?.w||0)+d.gpus.reduce((s,g)=>s+catalog[g.key].w,0):catalog[d.key].w}
+function partsW(d){if(engine.catalog)return engine.request("power",{device:d}).watts;return catalog[d.key].kind==="server"?catalog[d.cpu].w*2+d.dimms*6+100+(d.drives||0)*(catalog[d.drive]?.w||0)+d.gpus.reduce((s,g)=>s+catalog[g.key].w,0):catalog[d.key].w}
 const rackW=r=>r.devices.reduce((s,d)=>s+partsW(d),0);
 const rackU=r=>r.devices.reduce((s,d)=>s+catalog[d.key].u,0);
 function fitsU(r,d,u){return Number.isInteger(u)&&u>=1&&u+catalog[d.key].u-1<=r.units&&!r.devices.some(v=>v.id!==d.id&&v.u<u+catalog[d.key].u&&u<v.u+catalog[v.key].u)}
 function freeU(r,d){for(let u=1;u<=r.units;u++)if(fitsU(r,d,u))return u;return 0}
-function checks(d){const m=catalog[d.key],errors=[];if(m.kind!=="server")return errors;
+function checks(d){if(engine.catalog)return engine.request("compatibility",{device:d}).errors;const m=catalog[d.key],errors=[];if(m.kind!=="server")return errors;
  if(catalog[d.cpu]?.socket!==m.socket)errors.push("سوکت پردازنده با "+m.socket+" شاسی مطابقت ندارد.");
  if(catalog[d.ram]?.ddr!==m.ddr)errors.push("این برد به RDIMM نسل DDR"+m.ddr+" نیاز دارد.");
  if(d.drives&&d.backplane!==catalog[d.drive]?.bus)errors.push("رابط دیسک با بک‌پلین انتخابی شاسی هماهنگ نیست.");
@@ -48,7 +48,7 @@ const allDevices=lab=>lab.racks.flatMap(r=>r.devices);
 function endpoints(d,type,source){const model=catalog[d.key],k=model.kind;
  if(source){if(type==="net"&&k==="net")return ["UP1","UP2"];if(type==="net"&&k==="server")return ["NIC1","NIC2","BMC"];if(type==="power"&&(k==="server"||k==="net"))return k==="net"?["PSU1"]:["PSU1","PSU2"]}
  else if(type==="net"&&k==="net"||type==="power"&&k==="power")return Array.from({length:model.ports || (type==="net"?24:12)},(_,i)=>(type==="net"?"ETH":"OUT")+(i+1));return []}
-function linkCheck(lab,l){const a=findDevice(lab,l.from)?.d,b=findDevice(lab,l.to)?.d;
+function linkCheck(lab,l){if(engine.catalog)return engine.request("link",{lab,link:l}).error;const a=findDevice(lab,l.from)?.d,b=findDevice(lab,l.to)?.d;
  if(l.from===l.to)return "دو سر کابل را به دو تجهیز متفاوت وصل کن.";
  if(!a||!b||!endpoints(a,l.type,true).includes(l.port)||!endpoints(b,l.type,false).includes(l.dest))return "نوع یا نقش درگاه‌ها با هم سازگار نیست.";
  if(lab.links.some(v=>v.from===l.from&&v.port===l.port||v.to===l.to&&v.dest===l.dest))return "این درگاه قبلاً به کابل دیگری متصل شده است.";return ""}
@@ -60,7 +60,7 @@ function demo(){let lab=emptyLab("آزمایشگاه اصلی");for(let i=0;i<3;
  lab.links.push({id:uid(),type:"net",from:d.id,port:"NIC1",to:sw.id,dest:"ETH"+(j+1)},{id:uid(),type:"power",from:d.id,port:"PSU1",to:pd.id,dest:"OUT"+(j+1)});});
  lab.links.push({id:uid(),type:"power",from:sw.id,port:"PSU1",to:pd.id,dest:"OUT12"});}
  for(let i=0;i<lab.racks.length;i++){const server=lab.racks[i].devices.find(d=>catalog[d.key].kind==="server"),sw=lab.racks[(i+1)%lab.racks.length].devices.find(d=>d.key==="sw");lab.links.push({id:uid(),type:"net",from:server.id,port:"NIC2",to:sw.id,dest:"ETH24"})}return lab}
-function estimatePerformance(key,mode,work,eff=0.75,path="4x16"){const g=catalog[key],gb=work==="compute"?0.25:4,tf=work==="compute"?8:0.25,bytes=work==="compute"?6:16;
+function estimatePerformance(key,mode,work,eff=0.75,path="4x16"){if(engine.catalog)return engine.request("performance",{key,mode,work,eff,path});const g=catalog[key],gb=work==="compute"?0.25:4,tf=work==="compute"?8:0.25,bytes=work==="compute"?6:16;
  const [hostGen,lanes]=path.split("x").map(Number),activeLanes=Math.min(g.lanes,lanes);
  const gen = Math.min(hostGen, g.gen || 4);
  const linkBW=(gen===5?32:gen===4?16:8)*128/130/8*activeLanes*eff,copy=gb/linkBW,kernel=Math.max(tf/(g.fp*eff),bytes/(g.bw*eff));return {gen,activeLanes,ms:1000*(mode==="overlap"?Math.max(copy,kernel):copy+kernel),copy:copy*1000,kernel:kernel*1000,linkBW,gb,tf,bytes}}

@@ -1,6 +1,6 @@
 # Rackform
 
-Rackform is an interactive server room simulator for planning rack layouts, tracing Ethernet and power cables, and evaluating hardware configurations before working with physical equipment. The entire simulator runs in the browser.
+Rackform is an interactive server room simulator for planning rack layouts, tracing Ethernet and power cables, and evaluating hardware configurations before working with physical equipment. The Python standard-library service owns the hardware catalog, compatibility rules, cable validation, power calculations, and GPU performance estimates. JavaScript renders the interactive interface.
 
 ![Rackform design workspace with three equipment racks in isometric view](docs/images/rack-layout.jpg)
 
@@ -15,7 +15,7 @@ Rackform is an interactive server room simulator for planning rack layouts, trac
 
 ## Run locally
 
-Install Git and either Docker Desktop on macOS or Windows, or Docker Engine with the Compose plugin on Linux. Use Linux containers on Windows. The container uses a multi-architecture BusyBox image for Intel/AMD and ARM64 hosts, including Apple silicon.
+Install Git and either Docker Desktop on macOS or Windows, or Docker Engine with the Compose plugin on Linux. Use Linux containers on Windows. The container uses a multi-architecture Python Alpine image for Intel/AMD and ARM64 hosts, including Apple silicon.
 
 ```sh
 git clone https://github.com/saros-dev/rackform.git
@@ -48,9 +48,15 @@ The performance workspace estimates copy time from the effective PCIe link and k
 
 | Path | Purpose |
 | --- | --- |
-| `dist/model.js`, `dist/hardware.js` | Equipment profiles, compatibility rules, and the sample lab |
+| `backend/catalog.json`, `backend/engine.py` | Extensible hardware catalog and domain calculations |
+| `backend/server.py` | Standard-library HTTP API and static file server |
+| `dist/api.js`, `dist/model.js`, `dist/hardware.js` | Python API adapter and browser views, including a static-preview fallback |
 | `dist/wiring.js`, `dist/rear-panel.js` | Cable map, endpoint selection, and rear rack rendering |
 | `dist/english.js`, `dist/preferences.js` | English labels and browser preferences |
 | `Dockerfile`, `compose.yaml` | Local container runtime and service configuration |
 
 The bundled Persian font is distributed under its [included license](dist/fonts/LICENSE).
+
+## Extend the engine
+
+Edit `backend/catalog.json` to add hardware. Each server profile defines a CPU socket, DDR generation, PCIe generation, supported GPU keys, and modeled riser slots. Edit `backend/engine.py` for domain rules. The API serves `GET /api/catalog` and accepts JSON at `POST /api/compatibility`, `/api/link`, `/api/power`, and `/api/performance`. The Dockerized UI uses the Python responses for these calculations. The static hosted preview retains its bundled browser rules and catalog.
