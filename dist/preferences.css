@@ -1,0 +1,42 @@
+#preferences { display: flex; gap: 4px; }
+#preferences button { border: 1px solid var(--rim); color: var(--ink); }
+#languageChoice { font-size: 13px; font-weight: bold; width: auto; min-width: 33px; padding: 0 5px; }
+#themeChoice { font-size: 21px; }
+
+html[lang="en"] :is(.secttitle,.search,.categories,.pidentity>div,.inspect,.layerMenu,dialog,.appscreen,.emptyMsg,#toast) {
+  direction: ltr;
+}
+html[lang="en"] :is(.formgrid,.fieldlabel) select { background-position: right 7px center; }
+html[lang="en"] :is(.formgrid,.fieldlabel) select { padding-right: 28px; padding-left: 9px; }
+html[lang="en"] #screen { text-align: left; }
+@media (max-width: 740px) { #preferences { gap: 2px; } }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eaf0f4;
+  --panel: #f9fbfc;
+  --rim: #c9d5de;
+  --tile: #edf3f7;
+  --muted: #435761;
+  --ink: #152c39;
+  --accent: #16735a;
+  --a2: #cceee2;
+}
+[data-theme="light"] :is(header,.workspaceHead,.canvasFoot,footer,dialog,#screen) { background: #f5f8fa; color: var(--ink); border-color: var(--rim); }
+[data-theme="light"] button:hover { background-color: #e0e9ef; color: var(--ink); }
+[data-theme="light"] nav button.active { background: linear-gradient(0deg,#d9eee8,transparent 65%); }
+[data-theme="light"] :is(.soft,.outline,.subbtn,.search,.canvas-view,.box,.guide,.specHero,.terminal,.rearLink) { background: #fff; border-color: var(--rim); }
+[data-theme="light"] :is(.brand strong span,.item b,.kv b,footer strong,.connrow code,.rearLink span,.terminalTitle) { color: var(--ink); }
+[data-theme="light"] :is(.secttitle>span,.secttitle small,.search,.search kbd,kbd,.icon,.categories button,.item small,.tiny,.item .plus,.crumb,.canvas-view button,.entity small,.kv,.equip small,.equip em,.smallNote,.muted,.box p,.emptyMsg,.benchcards small,.wireRow small,.selectedWire small,.wireTop span,.wireBottom p,.terminalJump,.unit,.unit strong,.formgrid label,.fieldlabel) { color: var(--muted); }
+[data-theme="light"] :is(.insaction,.categories .active,.canvas-view button.active,.workIcon,.entity .entico,.feedback,#toast) { color: #15533e; background: #def1e9; border-color: #9dcdbb; }
+[data-theme="light"] .feedback.bad { color: #7d3816; background: #fdf0e6; border-color: #dfb99d; }
+[data-theme="light"] :is(.item,.equip,.connrow,.appscreen td,.appscreen th,.search kbd,kbd,.secttitle small,.categories button, .dhead,.dfoot) { border-color: var(--rim); }
+[data-theme="light"] :is(.formgrid select,.formgrid input,.fieldlabel input,.fieldlabel select,.appscreen .sectionhead select) { background-color: white; border-color: #aabecb; color: var(--ink); }
+[data-theme="light"] .primary { color: white; background: #16735a; border-color: #16735a; }
+[data-theme="light"] .primary:hover { color: white; background: #125b47; }
+[data-theme="light"] :is(.guide summary,.appscreen summary,.live,.mobilebar) { color: #155a45; }
+[data-theme="light"] .red { color: #992d24!important; }
+[data-theme="light"] .bar { background: #d7e3e9; }
+[data-theme="light"] :is(.wireRow.current,.rearLink.on) { color: var(--ink); background: #dfebf4; }
+[data-theme="light"] [data-wire-type="net"] { --wire: #14698a; }
+[data-theme="light"] [data-wire-type="power"] { --wire: #984810; }

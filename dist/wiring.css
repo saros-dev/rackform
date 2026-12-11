@@ -1,3 +1,5 @@
+[data-wire-type="net"] { --wire: #5fd2ff; }
+[data-wire-type="power"] { --wire: #ffb453; }
 .wireFilters {
   display:grid;
   grid-template-columns:minmax(0,2fr) minmax(110px,1fr) auto;

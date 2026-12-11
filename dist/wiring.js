@@ -43,7 +43,7 @@ function wireCard(link) {
     : management ? "این پورت برای مدیریت سرور است و در شمارش مسیرهای داده لحاظ نمی‌شود."
     : link.port.startsWith("UP") ? "این لینک دو سوئیچ را به یکدیگر متصل می‌کند."
     : "رابط شبکهٔ سرور با کابل مسی به پورت اترنت سوئیچ متصل است.";
-  return `<div class="wireCard" style="--wire:${type.color}">
+  return `<div class="wireCard" data-wire-type="${link.type}">
     <div class="wireTop"><b>${type.title} · <bdi>${cableName(link)}</bdi></b>
     <span>${a.r.id === b.r.id ? "داخل رک" : "بین دو رک"}</span></div>
     <div dir="ltr" class="ends">${endCard(a)}
@@ -73,7 +73,7 @@ function linksScreen() {
     const type = cableTypes[link.type];
     const end = e => '<span><b>'+e.address+'</b><small>'+e.label+'</small></span>';
     return `<button data-act="trace.${link.id}" class="wireRow ${active === link ? "current" : ""}"
-      title="${cableLabel(link)}" aria-pressed="${active === link}" style="--wire:${type.color}">
+      title="${cableLabel(link)}" aria-pressed="${active === link}" data-wire-type="${link.type}">
       ${end(a)}<strong>${a.port}</strong><i><em>${cableName(link)}</em></i><strong>${b.port}</strong>${end(b)}
     </button>`;
   };
@@ -114,12 +114,12 @@ function openRear(id) {
 function rearInspector(r) {
   const links = lab.links.filter(l => r.devices.some(d => l.from === d.id || l.to === d.id));
   const active = links.find(l => l.id === ui.activeWire);
-  const selected = active ? '<div class="insblock selectedWire"><bdi>'+cableName(active)+'</bdi>'+
+  const selected = active ? '<div class="insblock selectedWire" data-wire-type="'+active.type+'"><bdi>'+cableName(active)+'</bdi>'+
     cableEnds(active).map(e => '<div dir="ltr"><b>'+e.address+' / '+e.port+'</b><small>'+e.label+'</small></div>').join("")+
     btn("wireInfo."+active.id,"جزئیات کابل","cable","insaction")+'</div>' : "";
   return selected+'<div class="insblock"><div class="sectionhead"><h3>سیم‌کشی '+r.name+'</h3>'+
     btn("clearTrace","همه","","subbtn")+'</div><div class="wireLegend"><span>شبکه</span><span>برق</span></div>'+
-    links.map(l => '<button class="rearLink '+(active===l?"on":"")+'" style="--wire:'+cableTypes[l.type].color+'" data-act="focusWire.'+l.id+'"><bdi>'+cableName(l)+'</bdi><span dir="ltr">'+cableLabel(l)+'</span></button>').join("")+
+    links.map(l => '<button class="rearLink '+(active===l?"on":"")+'" data-wire-type="'+l.type+'" data-act="focusWire.'+l.id+'"><bdi>'+cableName(l)+'</bdi><span dir="ltr">'+cableLabel(l)+'</span></button>').join("")+
     (!links.length?'<p class="muted">کابلی به تجهیزات این رک وصل نشده است.</p>':"")+'</div>';
 }
 
